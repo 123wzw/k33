@@ -1,0 +1,36 @@
+# Go
+server/*.exe
+server/*.dll
+server/*.so
+server/*.dylib
+server/vendor/
+
+# C++
+drone/build/
+drone/*.o
+drone/*.obj
+drone/*.exe
+drone/*.dll
+drone/*.so
+
+# Node.js
+groundstation/node_modules/
+groundstation/dist/
+groundstation/*.log
+groundstation/npm-debug.log*
+groundstation/yarn-debug.log*
+groundstation/yarn-error.log*
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.out
+*.app

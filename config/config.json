@@ -1,0 +1,47 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8080
+  },
+  "stun": {
+    "servers": [
+      "stun:stun.l.google.com:19302",
+      "stun:stun1.l.google.com:19302"
+    ]
+  },
+  "video": {
+    "width": 640,
+    "height": 480,
+    "fps": 30,
+    "bitrate": 1500,
+    "minBitrate": 500,
+    "maxBitrate": 3000,
+    "codec": "h264",
+    "keyframeInterval": 30,
+    "intraRefresh": true,
+    "bframes": 0,
+    "cabac": false,
+    "tune": "zerolatency"
+  },
+  "webrtc": {
+    "enableNack": true,
+    "enablePli": true,
+    "enableGcc": true,
+    "enableTwcc": true,
+    "jitterBufferMaxDelay": 200,
+    "jitterBufferMinDelay": 30
+  },
+  "drone": {
+    "cameraDevice": "/dev/video0",
+    "serverAddress": "ws://localhost:8080",
+    "enableAdaptiveBitrate": true
+  },
+  "groundstation": {
+    "defaultServer": "ws://localhost:8080",
+    "windowWidth": 1400,
+    "windowHeight": 900,
+    "autoRequestKeyframe": true,
+    "keyframeRequestThreshold": 0.2
+  }
+}
+

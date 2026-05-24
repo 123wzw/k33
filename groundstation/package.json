@@ -1,0 +1,28 @@
+{
+  "name": "drone-ground-station",
+  "version": "1.0.0",
+  "description": "Drone Ground Station with WebRTC video and MAVLink control",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder"
+  },
+  "dependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.drone.groundstation",
+    "productName": "Drone Ground Station",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis"
+    }
+  }
+}

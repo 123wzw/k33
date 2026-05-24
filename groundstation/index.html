@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>无人机地面站</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #fff;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .status-bar {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #666;
+    }
+
+    .status-dot.connected {
+      background: #00ff88;
+      box-shadow: 0 0 10px #00ff88;
+    }
+
+    .status-dot.disconnected {
+      background: #ff4444;
+      box-shadow: 0 0 10px #ff4444;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 20px;
+      padding: 20px;
+      flex: none;
+    }
+
+    .content-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .video-section {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .video-title {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .video-stats {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .video-container {
+      flex: 1;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      min-height: 400px;
+    }
+
+    .video-container video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .video-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      gap: 15px;
+    }
+
+    .video-placeholder svg {
+      width: 80px;
+      height: 80px;
+      opacity: 0.3;
+    }
+
+    .control-panel {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-group h3 {
+      font-size: 14px;
+      color: #00d4ff;
+      font-weight: 500;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00d4ff, #0099cc);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #00ff88, #00cc6a);
+      color: #000;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0, 255, 136, 0.4);
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #ffcc00, #ff9900);
+      color: #000;
+    }
+
+    .btn-warning:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(255, 204, 0, 0.4);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ff4444, #cc0000);
+      color: #fff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(255, 68, 68, 0.4);
+    }
+
+    .btn-full {
+      grid-column: 1 / -1;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .input-group input {
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: #00d4ff;
+    }
+
+    .altitude-input {
+      display: grid;
+      grid-template-columns: 1fr 80px;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .connection-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .connection-input {
+      display: flex;
+      gap: 8px;
+    }
+
+    .connection-input input {
+      flex: 1;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .connection-input input:focus {
+      border-color: #00d4ff;
+    }
+
+    .log-panel {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+    }
+
+    .log-entry {
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .log-entry.info {
+      color: #00d4ff;
+    }
+
+    .log-entry.success {
+      color: #00ff88;
+    }
+
+    .log-entry.error {
+      color: #ff4444;
+    }
+
+    .log-entry.warning {
+      color: #ffcc00;
+    }
+
+    .log-time {
+      color: #666;
+      margin-right: 8px;
+    }
+
+    .latency-display {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .latency-display.good {
+      color: #00ff88;
+    }
+
+    .latency-display.warning {
+      color: #ffcc00;
+    }
+
+    .latency-display.bad {
+      color: #ff4444;
+    }
+
+    .record-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .record-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .record-btn.recording {
+      background: linear-gradient(135deg, #ff4444, #cc0000);
+      color: #fff;
+      animation: pulse 1.5s infinite;
+    }
+
+    .record-btn:not(.recording) {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .record-btn:hover:not(.recording) {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .record-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff4444;
+    }
+
+    .record-dot.recording {
+      animation: blink 1s infinite;
+    }
+
+    .record-time {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      color: #ff4444;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.7); }
+      50% { box-shadow: 0 0 0 10px rgba(255, 68, 68, 0); }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .recordings-section {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-height: 300px;
+      overflow: hidden;
+    }
+
+    .recordings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .recordings-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .recordings-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .recordings-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .recording-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .recording-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(0, 212, 255, 0.3);
+    }
+
+    .recording-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .recording-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .recording-name {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recording-meta {
+      font-size: 11px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .recording-delete {
+      padding: 6px 10px;
+      background: rgba(255, 68, 68, 0.2);
+      border: none;
+      border-radius: 4px;
+      color: #ff4444;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .recording-delete:hover {
+      background: rgba(255, 68, 68, 0.4);
+    }
+
+    .empty-recordings {
+      text-align: center;
+      padding: 30px;
+      color: #666;
+      font-size: 13px;
+    }
+
+    .player-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+    }
+
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .player-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .player-close {
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .player-close:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .player-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .player-container video {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 8px;
+    }
+
+    .player-controls {
+      padding: 20px 30px;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .player-play-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00d4ff, #7b2cbf);
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .player-play-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .player-progress {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .player-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+      border-radius: 3px;
+      transition: width 0.1s;
+    }
+
+    .player-time {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      min-width: 120px;
+      text-align: center;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="header">
+      <h1>🚁 无人机地面站</h1>
+      <div class="status-bar">
+        <div class="status-item">
+          <span class="status-dot" :class="{ connected: videoConnected, disconnected: !videoConnected }"></span>
+          <span>视频: {{ videoConnected ? '已连接' : '未连接' }}</span>
+        </div>
+        <div class="status-item">
+          <span class="status-dot" :class="{ connected: mavlinkConnected, disconnected: !mavlinkConnected }"></span>
+          <span>MAVLink: {{ mavlinkConnected ? '已连接' : '未连接' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-wrapper">
+      <div class="main-content">
+        <div class="video-section">
+          <div class="video-title">
+            <span>实时视频流</span>
+            <div class="record-controls">
+              <span class="record-time" v-if="isRecording">{{ recordingTime }}</span>
+              <button class="record-btn" :class="{ recording: isRecording }" @click="toggleRecording" :disabled="!videoConnected">
+                <span class="record-dot" :class="{ recording: isRecording }"></span>
+                {{ isRecording ? '停止录制' : '开始录制' }}
+              </button>
+            </div>
+          </div>
+          <div class="video-container">
+            <video ref="videoElement" autoplay playsinline muted></video>
+            <div class="video-placeholder" v-if="!videoConnected">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+              </svg>
+              <span>等待视频连接...</span>
+            </div>
+            <div class="latency-display" :class="latencyClass" v-if="videoConnected">
+              延迟: {{ latency }}ms
+            </div>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <div class="panel-title">⚙️ 连接设置</div>
+        <div class="connection-section">
+          <div class="connection-input">
+            <input v-model="serverAddress" placeholder="服务器地址" />
+          </div>
+          <button class="btn btn-primary btn-full" @click="connect" :disabled="connecting">
+            {{ connecting ? '连接中...' : (videoConnected ? '重新连接' : '连接') }}
+          </button>
+          <button class="btn btn-danger btn-full" @click="disconnect" :disabled="!videoConnected">
+            断开连接
+          </button>
+        </div>
+
+        <div class="panel-title">🎮 飞行控制</div>
+        
+        <div class="control-group">
+          <h3>基础控制</h3>
+          <div class="btn-grid">
+            <button class="btn btn-success" @click="sendArm(true)" :disabled="!mavlinkConnected">
+              ✅ 解锁
+            </button>
+            <button class="btn btn-warning" @click="sendArm(false)" :disabled="!mavlinkConnected">
+              🔒 上锁
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3>起飞/降落</h3>
+          <div class="input-group">
+            <label>起飞高度 (米)</label>
+            <div class="altitude-input">
+              <input type="number" v-model="takeoffAltitude" min="1" max="100" step="0.5" />
+              <span style="color: #888; font-size: 12px;">m</span>
+            </div>
+          </div>
+          <div class="btn-grid">
+            <button class="btn btn-primary" @click="sendTakeoff" :disabled="!mavlinkConnected">
+              🚀 起飞
+            </button>
+            <button class="btn btn-warning" @click="sendLand" :disabled="!mavlinkConnected">
+              🛬 降落
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <h3>飞行模式</h3>
+          <div class="btn-grid">
+            <button class="btn btn-primary" @click="sendMode('GUIDED')" :disabled="!mavlinkConnected">
+              🎯 GUIDED
+            </button>
+            <button class="btn btn-primary" @click="sendMode('LOITER')" :disabled="!mavlinkConnected">
+              ⏸️ LOITER
+            </button>
+            <button class="btn btn-primary" @click="sendMode('RTL')" :disabled="!mavlinkConnected">
+              🏠 RTL
+            </button>
+            <button class="btn btn-primary" @click="sendMode('LAND')" :disabled="!mavlinkConnected">
+              🛬 LAND
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-title">📋 系统日志</div>
+        <div class="log-panel">
+          <div v-for="log in logs" :key="log.id" :class="['log-entry', log.type]">
+            <span class="log-time">{{ log.time }}</span>
+            <span>{{ log.message }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="recordings-section">
+      <div class="recordings-header">
+        <h3>📹 录像文件</h3>
+        <div class="recordings-actions">
+          <button class="icon-btn" @click="refreshRecordings">🔄 刷新</button>
+          <button class="icon-btn" @click="openRecordingsFolder">📁 文件夹</button>
+        </div>
+      </div>
+      <div class="recordings-list">
+        <div v-if="recordings.length === 0" class="empty-recordings">
+          暂无录像文件
+        </div>
+        <div v-for="recording in recordings" :key="recording.filename" class="recording-item" @click="playRecording(recording)">
+          <div class="recording-icon">🎬</div>
+          <div class="recording-info">
+            <div class="recording-name">{{ recording.timestamp }}</div>
+            <div class="recording-meta">{{ recording.sizeFormatted }}</div>
+          </div>
+          <button class="recording-delete" @click.stop="deleteRecording(recording.filename)">
+            🗑️
+          </button>
+        </div>
+      </div>
+    </div>
+    </div>
+
+    <div class="player-modal" v-if="showPlayer">
+      <div class="player-header">
+        <span class="player-title">▶️ 录像回放 - {{ currentRecording?.timestamp }}</span>
+        <button class="player-close" @click="closePlayer">✕ 关闭</button>
+      </div>
+      <div class="player-container">
+        <video ref="playerVideo" controls></video>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
